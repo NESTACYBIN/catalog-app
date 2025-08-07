@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Каталог ЖК</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f4f4f4;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      padding: 20px;
+      margin: 10px 0;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    img {
+      max-width: 300px;
+      height: auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>Каталог жилых комплексов</h1>
+  <div id="catalog"></div>
+
+  <h2>Оставить заявку</h2>
+  <form id="contactForm">
+    <label>Имя: <input name="name" required /></label><br><br>
+    <label>Телефон: <input name="phone" required /></label><br><br>
+    <label>Выберите ЖК:
+      <select name="jk" required>
+        <option value="Метропарк">Метропарк</option>
+        <option value="Тринити">Тринити</option>
+        <option value="Нобель">Нобель</option>
+      </select>
+    </label><br><br>
+    <button type="submit">Отправить</button>
+  </form>
+
+  <script>
+    const ENDPOINT = "https://script.google.com/macros/s/AKfycbwkgVzjBbUZ_TQ0vCLs5-2Q1jQA_e0sjxEH02FVxUoOZ4Y-nbDI6TRgdeELS9jE8r69/exec";
+
+    // Подгружаем данные из data.json
+    fetch("data.json")
+      .then(res => res.json())
+      .then(data => {
+        const catalog = document.getElementById("catalog");
+        data.forEach(jk => {
+          const block = document.createElement("div");
+          block.className = "card";
+          block.innerHTML = `
+            <h3>${jk.name}</h3>
+            <img src="${jk.image}" alt="${jk.name}" />
+            <p>${jk.description}</p>
+          `;
+          catalog.appendChild(block);
+        });
+      });
+
+    // Обработка формы
+    document.getElementById("contactForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const payload = {
+        name: formData.get("name"),
+        phone: formData.get("phone"),
+        jk: formData.get("jk"),
+      };
+
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: "POST",
+          body: JSON.stringify(payload),
+          headers: { "Content-Type": "application/json" }
+        });
+
+        if (res.ok) {
+          alert("Заявка отправлена!");
+          e.target.reset();
+        } else {
+          alert("Ошибка при отправке.");
+        }
+      } catch (err) {
+        alert("Ошибка сети.");
+      }
+    });
+  </script>
+</body>
+</html>
